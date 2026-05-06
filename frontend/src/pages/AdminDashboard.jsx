@@ -29,7 +29,8 @@ const AdminDashboard = () => {
 
   const fetchProducts = async () => {
     try {
-      const { data } = await axios.get('http://localhost:5000/api/products');
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      const { data } = await axios.get(`${API_URL}/api/products`);
       setProducts(data);
     } catch (error) { console.error('Failed to fetch products'); }
   };
@@ -37,7 +38,8 @@ const AdminDashboard = () => {
   const fetchUsers = async () => {
     try {
       const token = JSON.parse(localStorage.getItem('userInfo'))?.token;
-      const { data } = await axios.get('http://localhost:5000/api/users', {
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      const { data } = await axios.get(`${API_URL}/api/users`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setUsers(data);
@@ -51,7 +53,8 @@ const AdminDashboard = () => {
         setIsSearching(true);
         try {
           const token = JSON.parse(localStorage.getItem('userInfo'))?.token;
-          const { data } = await axios.get(`http://localhost:5000/api/products/external-search?query=${searchQuery}`, {
+          const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+          const { data } = await axios.get(`${API_URL}/api/products/external-search?query=${searchQuery}`, {
             headers: { Authorization: `Bearer ${token}` }
           });
           setSuggestions(data);
@@ -83,7 +86,8 @@ const AdminDashboard = () => {
     e.preventDefault();
     try {
       const token = JSON.parse(localStorage.getItem('userInfo'))?.token;
-      await axios.post('http://localhost:5000/api/products', newProduct, {
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      await axios.post(`${API_URL}/api/products`, newProduct, {
         headers: { Authorization: `Bearer ${token}` }
       });
       alert('Product Added Successfully!');
@@ -99,7 +103,8 @@ const AdminDashboard = () => {
     if (window.confirm('Are you sure you want to delete this product?')) {
       try {
         const token = JSON.parse(localStorage.getItem('userInfo'))?.token;
-        await axios.delete(`http://localhost:5000/api/products/${id}`, {
+        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+        await axios.delete(`${API_URL}/api/products/${id}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         fetchProducts();

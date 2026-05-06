@@ -13,7 +13,8 @@ export const CartProvider = ({ children }) => {
       const fetchCart = async () => {
         try {
           const config = { headers: { Authorization: `Bearer ${user.token}` } };
-          const { data } = await axios.get('http://localhost:5000/api/users/profile', config);
+          const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+          const { data } = await axios.get(`${API_URL}/api/users/profile`, config);
           setCart(data.cart || []);
         } catch (error) {
           console.error(error);
@@ -43,7 +44,8 @@ export const CartProvider = ({ children }) => {
     if (user) {
       const newBackendCart = newCart.map(item => ({ product: item.product._id || item.product, quantity: item.quantity }));
       const config = { headers: { Authorization: `Bearer ${user.token}` } };
-      await axios.put('http://localhost:5000/api/users/profile', { cart: newBackendCart }, config).catch(console.error);
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      await axios.put(`${API_URL}/api/users/profile`, { cart: newBackendCart }, config).catch(console.error);
     } else {
       localStorage.setItem('cartItems', JSON.stringify(newCart));
     }
@@ -55,7 +57,8 @@ export const CartProvider = ({ children }) => {
     if (user) {
       const newBackendCart = newCart.map(item => ({ product: item.product._id || item.product, quantity: item.quantity }));
       const config = { headers: { Authorization: `Bearer ${user.token}` } };
-      await axios.put('http://localhost:5000/api/users/profile', { cart: newBackendCart }, config).catch(console.error);
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      await axios.put(`${API_URL}/api/users/profile`, { cart: newBackendCart }, config).catch(console.error);
     } else {
       localStorage.setItem('cartItems', JSON.stringify(newCart));
     }

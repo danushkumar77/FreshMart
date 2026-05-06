@@ -14,7 +14,8 @@ const Products = () => {
         if (search) query.append('search', search);
         if (category) query.append('category', category);
 
-        const { data } = await axios.get(`http://localhost:5000/api/products?${query.toString()}`);
+        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+        const { data } = await axios.get(`${API_URL}/api/products?${query.toString()}`);
         setProducts(data);
       } catch (error) {
         console.error(error);
