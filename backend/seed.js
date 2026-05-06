@@ -1,7 +1,8 @@
-const mongoose = require('mongoose');
 const dotenv = require('dotenv');
+const sequelize = require('./config/db');
 const User = require('./models/User');
 const Product = require('./models/Product');
+const Order = require('./models/Order');
 
 dotenv.config();
 
@@ -53,18 +54,15 @@ const products = [
 
 const seedDB = async () => {
   try {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log('MongoDB connection SUCCESS');
-
-    await User.deleteMany({ email: { $in: ['admin@gmail.com', 'user1@gmail.com', 'user2@gmail.com'] } });
-    await Product.deleteMany({});
+    await sequelize.sync({ force: true });
+    console.log('PostgreSQL connection and sync SUCCESS');
 
     for (const u of users) {
       await User.create(u);
     }
     console.log('Users seeded successfully');
 
-    await Product.insertMany(products);
+    await Product.bulkCreate(products);
     console.log('Products seeded successfully');
 
     console.log('Data Imported!');

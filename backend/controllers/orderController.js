@@ -1,4 +1,6 @@
 const Order = require('../models/Order');
+const User = require('../models/User');
+const Product = require('../models/Product');
 
 // @desc    Create new order
 // @route   POST /api/orders
@@ -10,14 +12,13 @@ const addOrderItems = async (req, res) => {
     if (products && products.length === 0) {
       return res.status(400).json({ message: 'No order items' });
     } else {
-      const order = new Order({
-        userId: req.user._id,
+      const order = await Order.create({
+        userId: req.user.id,
         products,
         totalPrice
       });
 
-      const createdOrder = await order.save();
-      res.status(201).json(createdOrder);
+      res.status(201).json(order);
     }
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -29,7 +30,7 @@ const addOrderItems = async (req, res) => {
 // @access  Private
 const getMyOrders = async (req, res) => {
   try {
-    const orders = await Order.find({ userId: req.user._id });
+    const orders = await Order.findAll({ where: { userId: req.user.id } });
     res.json(orders);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -41,9 +42,16 @@ const getMyOrders = async (req, res) => {
 // @access  Private
 const getOrderById = async (req, res) => {
   try {
-    const order = await Order.findById(req.params.id).populate('userId', 'name email');
+    const order = await Order.findByPk(req.params.id, {
+      include: [{ model: User, attributes: ['name', 'email'] }]
+    });
+    
+    // Format to match Mongoose populate structure
     if (order) {
-      res.json(order);
+      const orderData = order.toJSON();
+      orderData.userId = orderData.User;
+      delete orderData.User;
+      res.json(orderData);
     } else {
       res.status(404).json({ message: 'Order not found' });
     }
@@ -57,8 +65,19 @@ const getOrderById = async (req, res) => {
 // @access  Private/Admin
 const getOrders = async (req, res) => {
   try {
-    const orders = await Order.find({}).populate('userId', 'id name');
-    res.json(orders);
+    const orders = await Order.findAll({
+      include: [{ model: User, attributes: ['id', 'name'] }]
+    });
+    
+    // Format to match Mongoose populate structure
+    const formattedOrders = orders.map(order => {
+      const orderData = order.toJSON();
+      orderData.userId = orderData.User;
+      delete orderData.User;
+      return orderData;
+    });
+    
+    res.json(formattedOrders);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -69,7 +88,7 @@ const getOrders = async (req, res) => {
 // @access  Private/Admin
 const updateOrderStatus = async (req, res) => {
   try {
-    const order = await Order.findById(req.params.id);
+    const order = await Order.findByPk(req.params.id);
 
     if (order) {
       order.status = req.body.status || order.status;

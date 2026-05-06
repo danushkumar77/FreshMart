@@ -91,7 +91,21 @@ const AdminDashboard = () => {
       fetchProducts();
       setActiveTab('products');
     } catch (error) {
-      alert('Failed to add product. Make sure backend supports POST /api/products.');
+      alert(`Failed to add product: ${error.response?.data?.message || error.message}`);
+    }
+  };
+
+  const handleDeleteProduct = async (id) => {
+    if (window.confirm('Are you sure you want to delete this product?')) {
+      try {
+        const token = JSON.parse(localStorage.getItem('userInfo'))?.token;
+        await axios.delete(`http://localhost:5000/api/products/${id}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        fetchProducts();
+      } catch (error) {
+        alert(`Failed to delete product: ${error.response?.data?.message || error.message}`);
+      }
     }
   };
 
@@ -143,15 +157,24 @@ const AdminDashboard = () => {
                     <th className="py-3 px-4">Category</th>
                     <th className="py-3 px-4">Price</th>
                     <th className="py-3 px-4">Stock</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="text-slate-700">
                   {products.map(p => (
-                    <tr key={p._id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50">
+                    <tr key={p.id || p._id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50">
                       <td className="py-3 px-4 font-medium">{p.name}</td>
                       <td className="py-3 px-4">{p.category}</td>
                       <td className="py-3 px-4">₹{p.price}</td>
                       <td className={`py-3 px-4 font-bold ${p.stock < 50 ? 'text-amber-500' : 'text-emerald-600'}`}>{p.stock}</td>
+                      <td className="py-3 px-4 text-right">
+                        <button 
+                          onClick={() => handleDeleteProduct(p.id || p._id)}
+                          className="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1 rounded-md text-sm font-medium transition"
+                        >
+                          Delete
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

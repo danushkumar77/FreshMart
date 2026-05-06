@@ -1,30 +1,31 @@
 const Product = require('../models/Product');
 const axios = require('axios');
+const { Op } = require('sequelize');
 
 // @desc    Fetch all products
 // @route   GET /api/products
 // @access  Public
 const getProducts = async (req, res) => {
   try {
-    const keyword = req.query.search
-      ? {
-          name: {
-            $regex: req.query.search,
-            $options: 'i',
-          },
-        }
-      : {};
+    const whereClause = {};
 
-    const category = req.query.category ? { category: req.query.category } : {};
-
-    let priceFilter = {};
-    if (req.query.minPrice || req.query.maxPrice) {
-      priceFilter.price = {};
-      if (req.query.minPrice) priceFilter.price.$gte = Number(req.query.minPrice);
-      if (req.query.maxPrice) priceFilter.price.$lte = Number(req.query.maxPrice);
+    if (req.query.search) {
+      whereClause.name = {
+        [Op.iLike]: `%${req.query.search}%`
+      };
     }
 
-    const products = await Product.find({ ...keyword, ...category, ...priceFilter });
+    if (req.query.category) {
+      whereClause.category = req.query.category;
+    }
+
+    if (req.query.minPrice || req.query.maxPrice) {
+      whereClause.price = {};
+      if (req.query.minPrice) whereClause.price[Op.gte] = Number(req.query.minPrice);
+      if (req.query.maxPrice) whereClause.price[Op.lte] = Number(req.query.maxPrice);
+    }
+
+    const products = await Product.findAll({ where: whereClause });
     res.json(products);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -36,7 +37,7 @@ const getProducts = async (req, res) => {
 // @access  Public
 const getProductById = async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findByPk(req.params.id);
     if (product) {
       res.json(product);
     } else {
@@ -53,11 +54,10 @@ const getProductById = async (req, res) => {
 const createProduct = async (req, res) => {
   try {
     const { name, price, description, image, category, stock, discount } = req.body;
-    const product = new Product({
+    const product = await Product.create({
       name, price, description, image, category, stock, discount: discount || 0
     });
-    const createdProduct = await product.save();
-    res.status(201).json(createdProduct);
+    res.status(201).json(product);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -69,7 +69,7 @@ const createProduct = async (req, res) => {
 const updateProduct = async (req, res) => {
   try {
     const { name, price, description, image, category, stock, discount } = req.body;
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findByPk(req.params.id);
 
     if (product) {
       product.name = name || product.name;
@@ -151,9 +151,9 @@ const searchExternalProducts = async (req, res) => {
 // @access  Private/Admin
 const deleteProduct = async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findByPk(req.params.id);
     if (product) {
-      await product.deleteOne();
+      await product.destroy();
       res.json({ message: 'Product removed' });
     } else {
       res.status(404).json({ message: 'Product not found' });
